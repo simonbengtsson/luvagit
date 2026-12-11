@@ -34,6 +34,7 @@ import {
 export const navItems = [
   { title: 'Dashboard', to: '/', icon: LayoutDashboard },
   { title: 'Projects', to: '/projects', icon: FolderKanban },
+  { title: 'Repos', to: '/repos', icon: GitBranch },
   { title: 'Team', to: '/team', icon: Users },
   { title: 'Settings', to: '/settings', icon: Settings },
 ] as const

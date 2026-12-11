@@ -9,7 +9,11 @@
     "dev": "cf dev",
     "generate-routes": "cf build",
     "build": "cf build",
-    "deploy": "cf deploy"
+    "deploy": "cf deploy",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "cf d1 migrations apply DB --local --pattern \"migrations/*/migration.sql\"",
+    "db:migrate": "cf d1 migrations apply DB --pattern \"migrations/*/migration.sql\"",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -24,6 +28,7 @@
     "cmdk": "^1.1.1",
     "cn": "^0.5.2",
     "date-fns": "^4.4.0",
+    "drizzle-orm": "1.0.0-rc.6",
     "embla-carousel-react": "^8.6.0",
     "input-otp": "^1.5.0",
     "lucide-react": "^1.90.0",
@@ -46,6 +51,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "cf": "^1.1.0",
+    "drizzle-kit": "1.0.0-rc.6",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
   },
