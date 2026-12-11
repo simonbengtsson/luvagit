@@ -22,3 +22,11 @@ export const dateTimeFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium',
   timeStyle: 'short',
 })
+
+export const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
+
+/** Two letters for an avatar: "Anna Lind" → "AL", "simon" → "SI". */
+export function initials(name: string) {
+  const parts = name.split(/[\s._-]+/).filter(Boolean)
+  return (parts.length > 1 ? parts[0][0] + parts[1][0] : name.slice(0, 2)).toUpperCase()
+}

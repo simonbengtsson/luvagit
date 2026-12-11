@@ -2,10 +2,8 @@ import { Link, getRouteApi, useRouterState } from '@tanstack/react-router'
 import {
   ChevronsUpDown,
   FolderGit2,
-  FolderKanban,
   GitBranch,
   KeyRound,
-  LayoutDashboard,
   LogOut,
   Plus,
   Settings,
@@ -34,11 +32,10 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from '@/components/ui/sidebar'
+import { initials } from '@/lib/format'
 
-export const navItems = [
+const navItems = [
   { title: 'Repos', to: '/', icon: GitBranch },
-  { title: 'Dashboard', to: '/-/dashboard', icon: LayoutDashboard },
-  { title: 'Projects', to: '/-/projects', icon: FolderKanban },
   { title: 'Team', to: '/-/team', icon: Users },
   { title: 'Settings', to: '/-/settings', icon: Settings },
 ] as const
@@ -58,12 +55,7 @@ export function AppSidebar() {
               <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
                 <GitBranch className="size-4" />
               </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">Luvagit</span>
-                <span className="truncate text-xs text-muted-foreground">
-                  Demo workspace
-                </span>
-              </div>
+              <span className="truncate font-medium">Luvagit</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -78,7 +70,8 @@ export function AppSidebar() {
                 <SidebarMenuItem key={item.to}>
                   <SidebarMenuButton
                     isActive={
-pathname === item.to
+                      // Settings stays active on its subpages, like Access tokens
+                      item.to === '/' ? pathname === '/' : pathname.startsWith(item.to)
                     }
                     tooltip={item.title}
                     render={<Link to={item.to} />}
@@ -180,9 +173,4 @@ pathname === item.to
       <SidebarRail />
     </Sidebar>
   )
-}
-
-function initials(name: string) {
-  const parts = name.split(/[\s._-]+/).filter(Boolean)
-  return (parts.length > 1 ? parts[0][0] + parts[1][0] : name.slice(0, 2)).toUpperCase()
 }

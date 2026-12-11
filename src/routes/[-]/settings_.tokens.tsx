@@ -261,7 +261,7 @@ function TokenRow({ token }: { token: AccessTokenSummary }) {
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <p className="truncate font-medium">{token.name}</p>
+          <p className="min-w-0 truncate font-medium">{token.name}</p>
           {token.scope === 'read' && <Badge variant="outline">Clone only</Badge>}
           {expired && <Badge variant="destructive">Expired</Badge>}
         </div>
