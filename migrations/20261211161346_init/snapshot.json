@@ -1,7 +1,7 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "eab9a3cf-ded1-4266-8ed5-c6bdb643ea41",
+  "id": "46ff2c94-9a2e-4180-a3fa-325d1304ec31",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -43,7 +43,7 @@
     {
       "table": "users",
       "name": "created_at",
-      "type": "integer",
+      "type": "text",
       "notNull": true,
       "autoincrement": false,
       "default": null,

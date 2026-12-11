@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { sqliteTable, text } from 'drizzle-orm/sqlite-core'
 
 export const users = sqliteTable('users', {
   id: text()
@@ -6,9 +6,9 @@ export const users = sqliteTable('users', {
     .$defaultFn(() => crypto.randomUUID()),
   name: text().notNull(),
   email: text().notNull().unique(),
-  createdAt: integer('created_at', { mode: 'timestamp' })
+  createdAt: text('created_at')
     .notNull()
-    .$defaultFn(() => new Date()),
+    .$defaultFn(() => new Date().toISOString()),
 })
 
 export type User = typeof users.$inferSelect
