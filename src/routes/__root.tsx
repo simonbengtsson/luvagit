@@ -84,8 +84,10 @@ export const Route = createRootRoute({
 
 // Inside the root route's error boundary, unlike the shell below.
 function RootLayout() {
+  // Collapsed or expanded as last time, from the sidebar's cookie
+  const { sidebarOpen } = Route.useLoaderData()
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={sidebarOpen}>
       <AppSidebar />
       <SidebarInset>
         <Outlet />

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
-import { GitCommitHorizontal, Lock, Trash2 } from 'lucide-react'
+import { GitCommitHorizontal, Trash2 } from 'lucide-react'
 
 import { CopyField } from '@/components/copy-field'
 import { PageHeader } from '@/components/page-header'
@@ -14,7 +14,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -52,15 +51,7 @@ function RepoPage() {
       <PageHeader title={repo.name} />
       <div className="flex w-full max-w-4xl flex-1 flex-col gap-4 p-4 md:p-6">
         <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <h2 className="truncate text-xl font-semibold">{repo.name}</h2>
-            {repo.visibility === 'private' && (
-              <Badge variant="outline">
-                <Lock />
-                Private
-              </Badge>
-            )}
-          </div>
+          <h2 className="truncate text-xl font-semibold">{repo.name}</h2>
         </div>
 
         {git ? (

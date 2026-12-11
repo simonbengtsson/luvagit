@@ -135,3 +135,25 @@
     cursor: pointer;
   }
 }
+/* Touch screens: the shadcn defaults (14px text, 32px controls) are sized for
+   a mouse. Here text goes up one step, so body text is 16px and nothing is
+   below 14px, and controls get 44px tap targets. Desktop keeps the compact sizes. */
+@media (pointer: coarse) {
+  @layer base {
+    :root {
+      --text-xs: 0.875rem;
+      --text-sm: 1rem;
+    }
+  }
+
+  [data-slot="button"],
+  [data-slot="input"],
+  [data-slot="native-select"],
+  [data-slot="sidebar-menu-button"]:not([data-collapsible="icon"] *) {
+    min-height: 2.75rem;
+  }
+  /* Icon buttons stay square */
+  [data-slot="button"]:has(> svg:only-child) {
+    min-width: 2.75rem;
+  }
+}

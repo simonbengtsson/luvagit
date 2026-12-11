@@ -5,12 +5,10 @@ import { env } from 'cloudflare:workers'
 import { desc, eq, sql } from 'drizzle-orm'
 
 import { getDb, repositories } from '@/db'
-import type { Repository } from '@/db'
 import { requireUser } from './auth'
 import { validateRepoName } from './repo-name'
 
 type Result<T> = { ok: true; value: T } | { ok: false; error: string }
-type Visibility = Repository['visibility']
 
 function errorCode(err: unknown) {
   return typeof err === 'object' && err && 'code' in err
@@ -92,10 +90,7 @@ export const getRepo = createServerFn({ method: 'GET' })
 
 export const createRepo = createServerFn({ method: 'POST' })
   .validator(
-    (data: { name: string; visibility?: Visibility }) => ({
-      name: data.name.trim(),
-      visibility: data.visibility === 'public' ? 'public' : 'private',
-    }) as const,
+    (data: { name: string }) => ({ name: data.name.trim() }),
   )
   .handler(
     async ({

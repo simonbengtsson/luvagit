@@ -80,7 +80,6 @@ export default function ThemeToggle() {
   }
 
   const label = `Theme: ${mode === 'auto' ? 'system' : mode}`
-  const Icon = mode === 'auto' ? Monitor : mode === 'dark' ? Moon : Sun
 
   return (
     <Tooltip>
@@ -94,7 +93,12 @@ export default function ThemeToggle() {
           />
         }
       >
-        <Icon />
+        {/* Picked by CSS from <html data-theme>, which the inline script in
+            __root.tsx sets before the first paint. Choosing by `mode` would
+            show the system icon until React has read the saved theme. */}
+        <Monitor className="hidden [html:not([data-theme])_&]:block" />
+        <Moon className="hidden [html[data-theme=dark]_&]:block" />
+        <Sun className="hidden [html[data-theme=light]_&]:block" />
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>

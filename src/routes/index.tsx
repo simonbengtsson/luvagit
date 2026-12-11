@@ -6,10 +6,9 @@ import {
   useNavigate,
   useRouter,
 } from '@tanstack/react-router'
-import { FolderGit2, Lock } from 'lucide-react'
+import { FolderGit2 } from 'lucide-react'
 
 import { PageHeader } from '@/components/page-header'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -88,12 +87,6 @@ function Repos() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{repo.name}</p>
                   </div>
-                  {repo.visibility === 'private' && (
-                    <Badge variant="outline">
-                      <Lock />
-                      Private
-                    </Badge>
-                  )}
                   <span className="hidden shrink-0 text-sm text-muted-foreground sm:block">
                     {repo.pushedAt
                       ? `Pushed ${formatRelative(repo.pushedAt)}`

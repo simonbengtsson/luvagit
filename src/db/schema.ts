@@ -26,6 +26,8 @@ export const repositories = sqliteTable(
     // Set to `name` on create and never changed, since Artifacts can't rename repos.
     artifactsName: text('artifacts_name').notNull().unique(),
     description: text(),
+    // Not used yet: behind Cloudflare Access only people who can sign in see
+    // any repo. Public repos would also need Access bypasses and anonymous clones.
     visibility: text({ enum: ['public', 'private'] })
       .notNull()
       .default('private'),
