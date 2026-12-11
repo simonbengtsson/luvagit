@@ -11,8 +11,6 @@
     "build": "cf build",
     "deploy": "cf deploy",
     "db:generate": "drizzle-kit generate",
-    "db:migrate:local": "cf d1 migrations apply DB --local --pattern \"migrations/*/migration.sql\"",
-    "db:migrate": "cf d1 migrations apply DB --pattern \"migrations/*/migration.sql\"",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {

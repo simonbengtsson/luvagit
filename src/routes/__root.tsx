@@ -1,16 +1,34 @@
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+import {
+  HeadContent,
+  Outlet,
+  Scripts,
+  createRootRoute,
+} from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 
 import { AppSidebar } from '@/components/app-sidebar'
+import { ErrorPage } from '@/components/error-pages'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { listRepos } from '@/lib/repos'
 
 import appCss from '../styles.css?url'
 
 const THEME_INIT_SCRIPT = `(function(){try{var stored=window.localStorage.getItem('theme');var mode=(stored==='light'||stored==='dark'||stored==='auto')?stored:'auto';var prefersDark=window.matchMedia('(prefers-color-scheme: dark)').matches;var resolved=mode==='auto'?(prefersDark?'dark':'light'):mode;var root=document.documentElement;root.classList.remove('light','dark');root.classList.add(resolved);if(mode==='auto'){root.removeAttribute('data-theme')}else{root.setAttribute('data-theme',mode)}root.style.colorScheme=resolved;if(mode!=='auto'){document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.setAttribute('content',resolved==='dark'?'#0a0a0a':'#ffffff')})}}catch(e){}})();`
 
 export const Route = createRootRoute({
+  // Shared by the sidebar and the home page. Creating or deleting a repo calls
+  // router.invalidate(), which reloads it.
+  loader: async () => {
+    try {
+      return { repos: await listRepos() }
+    } catch (err) {
+      console.error('Loading repos failed', err)
+      return { repos: null }
+    }
+  },
+  staleTime: 30_000,
   head: () => ({
     meta: [
       {
@@ -54,8 +72,26 @@ export const Route = createRootRoute({
     ],
   }),
   shellComponent: RootDocument,
+  component: RootLayout,
+  // Errors in the layout itself (sidebar, root loader) replace the whole screen.
+  // Errors inside a page use the router's default and keep the sidebar.
+  errorComponent: ErrorPage,
 })
 
+// Inside the root route's error boundary, unlike the shell below.
+function RootLayout() {
+  return (
+    <SidebarProvider>
+      <AppSidebar />
+      <SidebarInset>
+        <Outlet />
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
+
+// Only the HTML document. Anything here sits outside every error boundary, so
+// keep it free of app logic.
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
@@ -64,12 +100,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body className="antialiased">
-        <TooltipProvider>
-          <SidebarProvider>
-            <AppSidebar />
-            <SidebarInset>{children}</SidebarInset>
-          </SidebarProvider>
-        </TooltipProvider>
+        <TooltipProvider>{children}</TooltipProvider>
         <TanStackDevtools
           config={{
             position: 'bottom-right',

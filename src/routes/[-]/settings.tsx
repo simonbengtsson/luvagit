@@ -20,7 +20,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 
-export const Route = createFileRoute('/settings')({
+export const Route = createFileRoute('/-/settings')({
   head: () => ({ meta: [{ title: 'Settings · Luvagit' }] }),
   component: Settings,
 })

@@ -1,10 +1,12 @@
-import { Link, useRouterState } from '@tanstack/react-router'
+import { Link, getRouteApi, useRouterState } from '@tanstack/react-router'
 import {
   ChevronsUpDown,
+  FolderGit2,
   FolderKanban,
   GitBranch,
   LayoutDashboard,
   LogOut,
+  Plus,
   Settings,
   Users,
 } from 'lucide-react'
@@ -22,6 +24,7 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
+  SidebarGroupAction,
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarHeader,
@@ -32,15 +35,18 @@ import {
 } from '@/components/ui/sidebar'
 
 export const navItems = [
-  { title: 'Dashboard', to: '/', icon: LayoutDashboard },
-  { title: 'Projects', to: '/projects', icon: FolderKanban },
-  { title: 'Repos', to: '/repos', icon: GitBranch },
-  { title: 'Team', to: '/team', icon: Users },
-  { title: 'Settings', to: '/settings', icon: Settings },
+  { title: 'Repos', to: '/', icon: GitBranch },
+  { title: 'Dashboard', to: '/-/dashboard', icon: LayoutDashboard },
+  { title: 'Projects', to: '/-/projects', icon: FolderKanban },
+  { title: 'Team', to: '/-/team', icon: Users },
+  { title: 'Settings', to: '/-/settings', icon: Settings },
 ] as const
+
+const rootRoute = getRouteApi('__root__')
 
 export function AppSidebar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const { repos } = rootRoute.useLoaderData()
 
   return (
     <Sidebar collapsible="icon">
@@ -70,7 +76,9 @@ export function AppSidebar() {
               {navItems.map((item) => (
                 <SidebarMenuItem key={item.to}>
                   <SidebarMenuButton
-                    isActive={pathname === item.to}
+                    isActive={
+pathname === item.to
+                    }
                     tooltip={item.title}
                     render={<Link to={item.to} />}
                   >
@@ -79,6 +87,46 @@ export function AppSidebar() {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {/* Names alone don't work as icons, so the list hides when collapsed. */}
+        <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+          <SidebarGroupLabel>Repositories</SidebarGroupLabel>
+          <SidebarGroupAction
+            title="New repo"
+            render={<Link to="/" hash="new-repo" />}
+          >
+            <Plus />
+            <span className="sr-only">New repo</span>
+          </SidebarGroupAction>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {repos?.map((repo) => (
+                <SidebarMenuItem key={repo.id}>
+                  <SidebarMenuButton
+                    isActive={
+                      decodeURIComponent(pathname).toLowerCase() ===
+                      `/${repo.name}`.toLowerCase()
+                    }
+                    render={<Link to="/$repo" params={{ repo: repo.name }} />}
+                  >
+                    <FolderGit2 />
+                    <span>{repo.name}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+              {repos?.length === 0 && (
+                <p className="px-2 py-1 text-sm text-muted-foreground">
+                  No repos yet.
+                </p>
+              )}
+              {repos === null && (
+                <p className="px-2 py-1 text-sm text-muted-foreground">
+                  Couldn’t load repos.
+                </p>
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -103,7 +151,7 @@ export function AppSidebar() {
                 <ChevronsUpDown className="ml-auto size-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent side="top" align="start" className="w-56">
-                <DropdownMenuItem render={<Link to="/settings" />}>
+                <DropdownMenuItem render={<Link to="/-/settings" />}>
                   <Settings />
                   Settings
                 </DropdownMenuItem>

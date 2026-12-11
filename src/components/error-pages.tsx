@@ -26,7 +26,7 @@ export function NotFoundPage() {
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button nativeButton={false} render={<Link to="/" />}>Go to dashboard</Button>
+        <Button nativeButton={false} render={<Link to="/" />}>Go to repos</Button>
       </EmptyContent>
     </Empty>
   )

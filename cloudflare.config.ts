@@ -8,7 +8,7 @@ export default defineConfig({
 		compatibilityFlags: [
 			"nodejs_compat",
 		],
-		entrypoint: "@tanstack/react-start/server-entry",
+		entrypoint: "./src/server.ts",
 		env: {
 			// Provisioned automatically on first deploy; local dev uses a local SQLite file.
 			DB: bindings.d1({ name: "luvagit" }),
