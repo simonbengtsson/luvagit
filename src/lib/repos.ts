@@ -1,10 +1,12 @@
 import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
+import { getRequestUrl } from '@tanstack/react-start/server'
 import { env } from 'cloudflare:workers'
 import { desc, eq, sql } from 'drizzle-orm'
 
 import { getDb, repositories } from '@/db'
 import type { Repository } from '@/db'
+import { requireUser } from './auth'
 import { validateRepoName } from './repo-name'
 
 type Result<T> = { ok: true; value: T } | { ok: false; error: string }
@@ -69,8 +71,9 @@ export const getRepo = createServerFn({ method: 'GET' })
         ])
         return {
           repo,
+          // Git goes through this instance (src/lib/git-proxy.ts), not to Artifacts directly
+          cloneUrl: `${getRequestUrl().origin}/${repo.name}.git`,
           git: {
-            remote: info.remote,
             defaultBranch: info.defaultBranch,
             commits: commits.map((c) => ({
               hash: c.hash,
@@ -83,7 +86,7 @@ export const getRepo = createServerFn({ method: 'GET' })
       })
     } catch (err) {
       console.error('getRepo: Artifacts lookup failed', { id: repo.id, err })
-      return { repo, git: null }
+      return { repo, cloneUrl: `${getRequestUrl().origin}/${repo.name}.git`, git: null }
     }
   })
 
@@ -97,10 +100,11 @@ export const createRepo = createServerFn({ method: 'POST' })
   .handler(
     async ({
       data,
-    }): Promise<Result<{ name: string; remote: string; token: string }>> => {
+    }): Promise<Result<{ name: string }>> => {
       const invalid = validateRepoName(data.name)
       if (invalid) return { ok: false, error: invalid }
 
+      const user = await requireUser()
       const db = await getDb()
       const taken = await db
         .select({ id: repositories.id })
@@ -111,16 +115,12 @@ export const createRepo = createServerFn({ method: 'POST' })
 
       const [row] = await db
         .insert(repositories)
-        .values({ ...data, artifactsName: data.name })
+        .values({ ...data, artifactsName: data.name, createdById: user.id })
         .returning({ id: repositories.id, name: repositories.name })
 
       try {
-        const git = await env.ARTIFACTS.create(data.name)
-        // The token is only returned once, at creation time.
-        return {
-          ok: true,
-          value: { name: row.name, remote: git.remote, token: git.token },
-        }
+        await env.ARTIFACTS.create(data.name)
+        return { ok: true, value: { name: row.name } }
       } catch (err) {
         // Don't leave a row behind that points at no Git storage.
         await db.delete(repositories).where(eq(repositories.id, row.id))
@@ -158,37 +158,3 @@ export const deleteRepo = createServerFn({ method: 'POST' })
       return { ok: false, error: 'Couldn’t delete the repo. Please try again.' }
     }
   })
-
-export const createAccessToken = createServerFn({ method: 'POST' })
-  .validator((data: { id: string; scope: 'read' | 'write' }) => data)
-  .handler(
-    async ({
-      data,
-    }): Promise<Result<{ token: string; scope: string; expiresAt: string }>> => {
-      try {
-        const repo = await findById(data.id)
-        if (!repo) return { ok: false, error: 'This repo no longer exists.' }
-        const token = await withArtifactsRepo(repo.artifactsName, (git) =>
-          git.createToken(data.scope),
-        )
-        return {
-          ok: true,
-          value: {
-            token: token.plaintext,
-            scope: token.scope,
-            expiresAt: token.expiresAt,
-          },
-        }
-      } catch (err) {
-        console.error('createAccessToken failed', {
-          id: data.id,
-          code: errorCode(err),
-          err,
-        })
-        return {
-          ok: false,
-          error: 'Couldn’t create an access token. Please try again.',
-        }
-      }
-    },
-  )

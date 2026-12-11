@@ -1,14 +1,18 @@
 import { useState } from 'react'
-import { Link, createFileRoute, getRouteApi, useRouter } from '@tanstack/react-router'
-import { FolderGit2, Lock, X } from 'lucide-react'
+import {
+  Link,
+  createFileRoute,
+  getRouteApi,
+  useNavigate,
+  useRouter,
+} from '@tanstack/react-router'
+import { FolderGit2, Lock } from 'lucide-react'
 
-import { CopyField } from '@/components/copy-field'
 import { PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -40,8 +44,6 @@ export const Route = createFileRoute('/')({
 })
 
 const rootRoute = getRouteApi('__root__')
-
-type Created = { name: string; remote: string; token: string }
 
 function Repos() {
   const { repos } = rootRoute.useLoaderData()
@@ -109,11 +111,11 @@ function Repos() {
 
 function NewRepoCard() {
   const router = useRouter()
+  const navigate = useNavigate()
   const [name, setName] = useState('')
   const [touched, setTouched] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
-  const [created, setCreated] = useState<Created | null>(null)
 
   const trimmed = name.trim()
   const validationError = validateRepoName(trimmed)
@@ -132,10 +134,9 @@ function NewRepoCard() {
         setServerError(result.error)
         return
       }
-      setCreated(result.value)
-      setName('')
-      setTouched(false)
+      // The sidebar's repo list comes from the root loader
       await router.invalidate()
+      await navigate({ to: '/$repo', params: { repo: result.value.name } })
     } catch (err) {
       console.error('createRepo request failed', err)
       setServerError(
@@ -192,36 +193,6 @@ function NewRepoCard() {
           </FieldGroup>
         </form>
 
-        {created && (
-          <Card className="bg-muted/50">
-            <CardHeader>
-              <CardTitle>
-                Created{' '}
-                <Link to="/$repo" params={{ repo: created.name }} className="underline">
-                  {created.name}
-                </Link>
-              </CardTitle>
-              <CardDescription>
-                Copy the token now. It won’t be shown again, but you can create
-                new ones on the repo page.
-              </CardDescription>
-              <CardAction>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Dismiss"
-                  onClick={() => setCreated(null)}
-                >
-                  <X />
-                </Button>
-              </CardAction>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3">
-              <CopyField label="Remote" value={created.remote} />
-              <CopyField label="Token" value={created.token} />
-            </CardContent>
-          </Card>
-        )}
       </CardContent>
     </Card>
   )

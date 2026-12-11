@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
-import { GitCommitHorizontal, KeyRound, Lock, Trash2 } from 'lucide-react'
+import { Link, createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
+import { GitCommitHorizontal, Lock, Trash2 } from 'lucide-react'
 
 import { CopyField } from '@/components/copy-field'
 import { PageHeader } from '@/components/page-header'
@@ -32,8 +32,8 @@ import {
 } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
-import { dateTimeFormat, formatRelative } from '@/lib/format'
-import { createAccessToken, deleteRepo, getRepo } from '@/lib/repos'
+import { formatRelative } from '@/lib/format'
+import { deleteRepo, getRepo } from '@/lib/repos'
 
 export const Route = createFileRoute('/$repo')({
   loader: ({ params }) => getRepo({ data: params.repo }),
@@ -45,7 +45,7 @@ export const Route = createFileRoute('/$repo')({
 })
 
 function RepoPage() {
-  const { repo, git } = Route.useLoaderData()
+  const { repo, cloneUrl, git } = Route.useLoaderData()
 
   return (
     <>
@@ -65,7 +65,7 @@ function RepoPage() {
 
         {git ? (
           <>
-            <CloneCard repoId={repo.id} remote={git.remote} branch={git.defaultBranch} />
+            <CloneCard cloneUrl={cloneUrl} />
             <CommitsCard commits={git.commits} />
           </>
         ) : (
@@ -85,66 +85,23 @@ function RepoPage() {
   )
 }
 
-function CloneCard({
-  repoId,
-  remote,
-  branch,
-}: {
-  repoId: string
-  remote: string
-  branch: string
-}) {
-  const [token, setToken] = useState<{ token: string; expiresAt: string } | null>(null)
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  async function onCreateToken() {
-    setPending(true)
-    setError(null)
-    try {
-      const result = await createAccessToken({ data: { id: repoId, scope: 'write' } })
-      if (result.ok) setToken(result.value)
-      else setError(result.error)
-    } catch (err) {
-      console.error('createAccessToken request failed', err)
-      setError('Couldn’t create an access token. Check your connection and try again.')
-    } finally {
-      setPending(false)
-    }
-  }
-
-  const auth = `-c http.extraHeader="Authorization: Bearer ${token?.token ?? '<token>'}"`
-
+function CloneCard({ cloneUrl }: { cloneUrl: string }) {
   return (
     <Card>
       <CardHeader>
         <CardTitle>Clone</CardTitle>
         <CardDescription>
-          Git needs an access token. Each token is shown once, so create a new
-          one whenever you need it.
+          The first time, Git asks for a username and password. Enter any
+          username, like <code className="font-mono">token</code>, and an{' '}
+          <Link to="/-/settings/tokens" className="underline underline-offset-4 hover:text-foreground">
+            access token
+          </Link>{' '}
+          as the password.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        <CopyField label="Remote" value={remote} />
-        {token ? (
-          <>
-            <CopyField label="Token" value={token.token} />
-            <p className="text-sm text-muted-foreground">
-              Can push and pull. Expires{' '}
-              {dateTimeFormat.format(new Date(token.expiresAt))}.
-            </p>
-            <CopyField label="Clone" value={`git ${auth} clone ${remote}`} />
-            <CopyField label="Push" value={`git ${auth} push ${remote} HEAD:${branch}`} />
-          </>
-        ) : (
-          <div>
-            <Button variant="outline" disabled={pending} onClick={onCreateToken}>
-              {pending ? <Spinner /> : <KeyRound />}
-              {pending ? 'Creating…' : 'Create access token'}
-            </Button>
-          </div>
-        )}
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        <CopyField label="URL" value={cloneUrl} />
+        <CopyField label="Clone" value={`git clone ${cloneUrl}`} />
       </CardContent>
     </Card>
   )
@@ -167,7 +124,7 @@ function CommitsCard({ commits }: { commits: Commit[] }) {
               </EmptyMedia>
               <EmptyTitle>No commits yet</EmptyTitle>
               <EmptyDescription>
-                Create an access token above and push to get started.
+                Clone the repo above, add a commit and push.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -227,7 +184,7 @@ function DangerZone({ id, name }: { id: string; name: string }) {
       <CardHeader>
         <CardTitle>Delete repo</CardTitle>
         <CardDescription>
-          Permanently deletes the repo, its history and all its access tokens.
+          Permanently deletes the repo and its history.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -246,8 +203,8 @@ function DangerZone({ id, name }: { id: string; name: string }) {
             <AlertDialogHeader>
               <AlertDialogTitle>Delete {name}?</AlertDialogTitle>
               <AlertDialogDescription>
-                This permanently deletes the repo, its history and all its
-                access tokens. It can’t be undone.
+                This permanently deletes the repo and its history. It can’t be
+                undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
             {error && <p className="text-sm text-destructive">{error}</p>}

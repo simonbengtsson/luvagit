@@ -12,21 +12,25 @@ import { ErrorPage } from '@/components/error-pages'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { listRepos } from '@/lib/repos'
+import { getSession } from '@/lib/session'
 
 import appCss from '../styles.css?url'
 
 const THEME_INIT_SCRIPT = `(function(){try{var stored=window.localStorage.getItem('theme');var mode=(stored==='light'||stored==='dark'||stored==='auto')?stored:'auto';var prefersDark=window.matchMedia('(prefers-color-scheme: dark)').matches;var resolved=mode==='auto'?(prefersDark?'dark':'light'):mode;var root=document.documentElement;root.classList.remove('light','dark');root.classList.add(resolved);if(mode==='auto'){root.removeAttribute('data-theme')}else{root.setAttribute('data-theme',mode)}root.style.colorScheme=resolved;if(mode!=='auto'){document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.setAttribute('content',resolved==='dark'?'#0a0a0a':'#ffffff')})}}catch(e){}})();`
 
 export const Route = createRootRoute({
-  // Shared by the sidebar and the home page. Creating or deleting a repo calls
+  // Shared by the sidebar and the home page. The server entry has already
+  // checked sign-in, so getSession only fails if something is broken. Creating or deleting a repo calls
   // router.invalidate(), which reloads it.
   loader: async () => {
-    try {
-      return { repos: await listRepos() }
-    } catch (err) {
-      console.error('Loading repos failed', err)
-      return { repos: null }
-    }
+    const [session, repos] = await Promise.all([
+      getSession(),
+      listRepos().catch((err) => {
+        console.error('Loading repos failed', err)
+        return null
+      }),
+    ])
+    return { ...session, repos }
   },
   staleTime: 30_000,
   head: () => ({

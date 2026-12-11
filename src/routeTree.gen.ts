@@ -15,6 +15,7 @@ import { Route as Char91Char93DashboardRouteImport } from './routes/[-]/dashboar
 import { Route as Char91Char93ProjectsRouteImport } from './routes/[-]/projects'
 import { Route as Char91Char93SettingsRouteImport } from './routes/[-]/settings'
 import { Route as Char91Char93TeamRouteImport } from './routes/[-]/team'
+import { Route as Char91Char93SettingsTokensRouteImport } from './routes/[-]/settings_.tokens'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,12 @@ const Char91Char93TeamRoute = Char91Char93TeamRouteImport.update({
   path: '/-/team',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91Char93SettingsTokensRoute =
+  Char91Char93SettingsTokensRouteImport.update({
+    id: '/-/settings_/tokens',
+    path: '/-/settings/tokens',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByFullPath {
   '/-/projects': typeof Char91Char93ProjectsRoute
   '/-/settings': typeof Char91Char93SettingsRoute
   '/-/team': typeof Char91Char93TeamRoute
+  '/-/settings/tokens': typeof Char91Char93SettingsTokensRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +70,7 @@ export interface FileRoutesByTo {
   '/-/projects': typeof Char91Char93ProjectsRoute
   '/-/settings': typeof Char91Char93SettingsRoute
   '/-/team': typeof Char91Char93TeamRoute
+  '/-/settings/tokens': typeof Char91Char93SettingsTokensRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,14 +80,27 @@ export interface FileRoutesById {
   '/-/projects': typeof Char91Char93ProjectsRoute
   '/-/settings': typeof Char91Char93SettingsRoute
   '/-/team': typeof Char91Char93TeamRoute
+  '/-/settings_/tokens': typeof Char91Char93SettingsTokensRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/$repo' | '/-/dashboard' | '/-/projects' | '/-/settings' | '/-/team'
+    | '/'
+    | '/$repo'
+    | '/-/dashboard'
+    | '/-/projects'
+    | '/-/settings'
+    | '/-/team'
+    | '/-/settings/tokens'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/$repo' | '/-/dashboard' | '/-/projects' | '/-/settings' | '/-/team'
+    | '/'
+    | '/$repo'
+    | '/-/dashboard'
+    | '/-/projects'
+    | '/-/settings'
+    | '/-/team'
+    | '/-/settings/tokens'
   id:
     | '__root__'
     | '/'
@@ -87,6 +109,7 @@ export interface FileRouteTypes {
     | '/-/projects'
     | '/-/settings'
     | '/-/team'
+    | '/-/settings_/tokens'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -96,6 +119,7 @@ export interface RootRouteChildren {
   Char91Char93ProjectsRoute: typeof Char91Char93ProjectsRoute
   Char91Char93SettingsRoute: typeof Char91Char93SettingsRoute
   Char91Char93TeamRoute: typeof Char91Char93TeamRoute
+  Char91Char93SettingsTokensRoute: typeof Char91Char93SettingsTokensRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -142,6 +166,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91Char93TeamRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/-/settings_/tokens': {
+      id: '/-/settings_/tokens'
+      path: '/-/settings/tokens'
+      fullPath: '/-/settings/tokens'
+      preLoaderRoute: typeof Char91Char93SettingsTokensRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -152,6 +183,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91Char93ProjectsRoute: Char91Char93ProjectsRoute,
   Char91Char93SettingsRoute: Char91Char93SettingsRoute,
   Char91Char93TeamRoute: Char91Char93TeamRoute,
+  Char91Char93SettingsTokensRoute: Char91Char93SettingsTokensRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

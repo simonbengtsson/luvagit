@@ -4,6 +4,7 @@ import {
   FolderGit2,
   FolderKanban,
   GitBranch,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Plus,
@@ -46,7 +47,7 @@ const rootRoute = getRouteApi('__root__')
 
 export function AppSidebar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
-  const { repos } = rootRoute.useLoaderData()
+  const { repos, user, signOutUrl } = rootRoute.useLoaderData()
 
   return (
     <Sidebar collapsible="icon">
@@ -140,12 +141,14 @@ pathname === item.to
                 render={<SidebarMenuButton size="lg" />}
               >
                 <Avatar className="size-8 rounded-lg">
-                  <AvatarFallback className="rounded-lg">DU</AvatarFallback>
+                  <AvatarFallback className="rounded-lg">
+                    {initials(user.name)}
+                  </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">Demo User</span>
+                  <span className="truncate font-medium">{user.name}</span>
                   <span className="truncate text-xs text-muted-foreground">
-                    demo@example.com
+                    {user.email}
                   </span>
                 </div>
                 <ChevronsUpDown className="ml-auto size-4" />
@@ -155,11 +158,20 @@ pathname === item.to
                   <Settings />
                   Settings
                 </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                  <LogOut />
-                  Log out
+                <DropdownMenuItem render={<Link to="/-/settings/tokens" />}>
+                  <KeyRound />
+                  Access tokens
                 </DropdownMenuItem>
+                {signOutUrl && (
+                  <>
+                    <DropdownMenuSeparator />
+                    {/* A full page load: Access handles sign-out on its own endpoint. */}
+                    <DropdownMenuItem render={<a href={signOutUrl} />}>
+                      <LogOut />
+                      Sign out
+                    </DropdownMenuItem>
+                  </>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           </SidebarMenuItem>
@@ -168,4 +180,9 @@ pathname === item.to
       <SidebarRail />
     </Sidebar>
   )
+}
+
+function initials(name: string) {
+  const parts = name.split(/[\s._-]+/).filter(Boolean)
+  return (parts.length > 1 ? parts[0][0] + parts[1][0] : name.slice(0, 2)).toUpperCase()
 }

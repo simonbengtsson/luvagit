@@ -48,7 +48,35 @@ export const repositories = sqliteTable(
   ],
 )
 
+// Tokens Git sends as the password over HTTPS (the username is ignored). Only a
+// SHA-256 hash is stored; the token itself is shown once, when it's created.
+export const accessTokens = sqliteTable(
+  'access_tokens',
+  {
+    id: id(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    // Set by the user to tell tokens apart, like "Work laptop".
+    name: text().notNull(),
+    tokenHash: text('token_hash').notNull().unique(),
+    // Shown in lists as lvg_…a1b2.
+    lastFour: text('last_four').notNull(),
+    scope: text({ enum: ['read', 'write'] })
+      .notNull()
+      .default('write'),
+    // Null means the token never expires.
+    expiresAt: text('expires_at'),
+    // Updated at most every few minutes, not on every request.
+    lastUsedAt: text('last_used_at'),
+    createdAt: text('created_at').notNull().$defaultFn(now),
+  },
+  (t) => [index('access_tokens_user_id_idx').on(t.userId)],
+)
+
 export type User = typeof users.$inferSelect
 export type NewUser = typeof users.$inferInsert
 export type Repository = typeof repositories.$inferSelect
 export type NewRepository = typeof repositories.$inferInsert
+export type AccessToken = typeof accessTokens.$inferSelect
+export type NewAccessToken = typeof accessTokens.$inferInsert
