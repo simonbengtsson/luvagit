@@ -5,7 +5,10 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 
-export const Route = createFileRoute('/team')({ component: Team })
+export const Route = createFileRoute('/team')({
+  head: () => ({ meta: [{ title: 'Team · Luvagit' }] }),
+  component: Team,
+})
 
 const members = [
   { name: 'Anna Lind', role: 'Owner', email: 'anna@example.com' },

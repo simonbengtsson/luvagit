@@ -11,7 +11,10 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 
-export const Route = createFileRoute('/')({ component: Dashboard })
+export const Route = createFileRoute('/')({
+  head: () => ({ meta: [{ title: 'Dashboard · Luvagit' }] }),
+  component: Dashboard,
+})
 
 const stats = [
   { label: 'Projects', value: '12', change: '+2 this month', icon: FolderKanban },

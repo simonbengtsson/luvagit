@@ -20,7 +20,10 @@ import {
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 
-export const Route = createFileRoute('/settings')({ component: Settings })
+export const Route = createFileRoute('/settings')({
+  head: () => ({ meta: [{ title: 'Settings · Luvagit' }] }),
+  component: Settings,
+})
 
 function Settings() {
   return (
@@ -36,11 +39,11 @@ function Settings() {
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="name">Name</FieldLabel>
-                <Input id="name" defaultValue="Demo User" />
+                <Input id="name" autoComplete="name" defaultValue="Demo User" />
               </Field>
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
-                <Input id="email" type="email" defaultValue="demo@example.com" />
+                <Input id="email" type="email" autoComplete="email" defaultValue="demo@example.com" />
               </Field>
             </FieldGroup>
           </CardContent>

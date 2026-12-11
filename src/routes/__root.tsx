@@ -8,7 +8,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 
 import appCss from '../styles.css?url'
 
-const THEME_INIT_SCRIPT = `(function(){try{var stored=window.localStorage.getItem('theme');var mode=(stored==='light'||stored==='dark'||stored==='auto')?stored:'auto';var prefersDark=window.matchMedia('(prefers-color-scheme: dark)').matches;var resolved=mode==='auto'?(prefersDark?'dark':'light'):mode;var root=document.documentElement;root.classList.remove('light','dark');root.classList.add(resolved);if(mode==='auto'){root.removeAttribute('data-theme')}else{root.setAttribute('data-theme',mode)}root.style.colorScheme=resolved;}catch(e){}})();`
+const THEME_INIT_SCRIPT = `(function(){try{var stored=window.localStorage.getItem('theme');var mode=(stored==='light'||stored==='dark'||stored==='auto')?stored:'auto';var prefersDark=window.matchMedia('(prefers-color-scheme: dark)').matches;var resolved=mode==='auto'?(prefersDark?'dark':'light'):mode;var root=document.documentElement;root.classList.remove('light','dark');root.classList.add(resolved);if(mode==='auto'){root.removeAttribute('data-theme')}else{root.setAttribute('data-theme',mode)}root.style.colorScheme=resolved;if(mode!=='auto'){document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.setAttribute('content',resolved==='dark'?'#0a0a0a':'#ffffff')})}}catch(e){}})();`
 
 export const Route = createRootRoute({
   head: () => ({
@@ -23,8 +23,30 @@ export const Route = createRootRoute({
       {
         title: 'Luvagit',
       },
+      {
+        name: 'description',
+        content: 'Self-hosted Git repos on Cloudflare.',
+      },
+      { property: 'og:title', content: 'Luvagit' },
+      {
+        property: 'og:description',
+        content: 'Self-hosted Git repos on Cloudflare.',
+      },
+      { property: 'og:image', content: '/og.png' },
+      {
+        name: 'theme-color',
+        content: '#ffffff',
+        media: '(prefers-color-scheme: light)',
+      },
+      {
+        name: 'theme-color',
+        content: '#0a0a0a',
+        media: '(prefers-color-scheme: dark)',
+      },
     ],
     links: [
+      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       {
         rel: 'stylesheet',
         href: appCss,

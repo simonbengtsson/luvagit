@@ -14,7 +14,10 @@ import {
   TableRow,
 } from '@/components/ui/table'
 
-export const Route = createFileRoute('/projects')({ component: Projects })
+export const Route = createFileRoute('/projects')({
+  head: () => ({ meta: [{ title: 'Projects · Luvagit' }] }),
+  component: Projects,
+})
 
 const projects = [
   { name: 'Web app', status: 'Active', branch: 'main', updated: '5 min ago' },

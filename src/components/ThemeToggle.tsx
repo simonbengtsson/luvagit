@@ -37,6 +37,15 @@ function applyThemeMode(mode: ThemeMode) {
   }
 
   document.documentElement.style.colorScheme = resolved
+
+  // Keep the browser UI color in sync with a manually chosen theme.
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    const dark =
+      mode === 'auto'
+        ? meta.getAttribute('media')?.includes('dark')
+        : resolved === 'dark'
+    meta.setAttribute('content', dark ? '#0a0a0a' : '#ffffff')
+  })
 }
 
 export default function ThemeToggle() {

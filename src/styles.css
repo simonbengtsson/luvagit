@@ -128,4 +128,10 @@
   html {
     @apply font-sans;
   }
+  /* Tailwind v4 no longer sets this by default. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
 }
