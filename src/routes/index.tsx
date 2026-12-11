@@ -1,87 +1,81 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { Activity, FolderKanban, GitCommit, Users } from 'lucide-react'
 
-export const Route = createFileRoute('/')({ component: App })
+import { PageHeader } from '@/components/page-header'
+import { Badge } from '@/components/ui/badge'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 
-function App() {
+export const Route = createFileRoute('/')({ component: Dashboard })
+
+const stats = [
+  { label: 'Projects', value: '12', change: '+2 this month', icon: FolderKanban },
+  { label: 'Commits', value: '1,284', change: '+18% vs last week', icon: GitCommit },
+  { label: 'Team members', value: '8', change: '+1 this month', icon: Users },
+  { label: 'Uptime', value: '99.98%', change: 'Last 30 days', icon: Activity },
+]
+
+const activity = [
+  { who: 'Anna', what: 'merged “Add billing page”', project: 'Web app', when: '5 min ago' },
+  { who: 'Erik', what: 'opened “Fix login redirect”', project: 'Auth', when: '1 h ago' },
+  { who: 'Maja', what: 'deployed v2.4.0', project: 'API', when: '3 h ago' },
+  { who: 'Oskar', what: 'commented on “Dark mode”', project: 'Web app', when: 'Yesterday' },
+]
+
+function Dashboard() {
   return (
-    <main className="page-wrap px-4 pb-8 pt-14">
-      <section className="island-shell rise-in relative overflow-hidden rounded-[2rem] px-6 py-10 sm:px-10 sm:py-14">
-        <div className="pointer-events-none absolute -left-20 -top-24 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(79,184,178,0.32),transparent_66%)]" />
-        <div className="pointer-events-none absolute -bottom-20 -right-20 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(47,106,74,0.18),transparent_66%)]" />
-        <p className="island-kicker mb-3">TanStack Start Base Template</p>
-        <h1 className="display-title mb-5 max-w-3xl text-4xl leading-[1.02] font-bold tracking-tight text-[var(--sea-ink)] sm:text-6xl">
-          Start simple, ship quickly.
-        </h1>
-        <p className="mb-8 max-w-2xl text-base text-[var(--sea-ink-soft)] sm:text-lg">
-          This base starter intentionally keeps things light: two routes, clean
-          structure, and the essentials you need to build from scratch.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <a
-            href="/about"
-            className="rounded-full border border-[rgba(50,143,151,0.3)] bg-[rgba(79,184,178,0.14)] px-5 py-2.5 text-sm font-semibold text-[var(--lagoon-deep)] no-underline transition hover:-translate-y-0.5 hover:bg-[rgba(79,184,178,0.24)]"
-          >
-            About This Starter
-          </a>
-          <a
-            href="https://tanstack.com/router"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-full border border-[rgba(23,58,64,0.2)] bg-white/50 px-5 py-2.5 text-sm font-semibold text-[var(--sea-ink)] no-underline transition hover:-translate-y-0.5 hover:border-[rgba(23,58,64,0.35)]"
-          >
-            Router Guide
-          </a>
+    <>
+      <PageHeader title="Dashboard" />
+      <div className="flex flex-1 flex-col gap-4 p-4 md:p-6">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {stats.map((stat) => (
+            <Card key={stat.label}>
+              <CardHeader>
+                <CardDescription className="flex items-center justify-between">
+                  {stat.label}
+                  <stat.icon className="size-4" />
+                </CardDescription>
+                <CardTitle className="text-2xl tabular-nums">
+                  {stat.value}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="text-xs text-muted-foreground">
+                {stat.change}
+              </CardContent>
+            </Card>
+          ))}
         </div>
-      </section>
 
-      <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          [
-            'Type-Safe Routing',
-            'Routes and links stay in sync across every page.',
-          ],
-          [
-            'Server Functions',
-            'Call server code from your UI without creating API boilerplate.',
-          ],
-          [
-            'Streaming by Default',
-            'Ship progressively rendered responses for faster experiences.',
-          ],
-          [
-            'Tailwind Native',
-            'Design quickly with utility-first styling and reusable tokens.',
-          ],
-        ].map(([title, desc], index) => (
-          <article
-            key={title}
-            className="island-shell feature-card rise-in rounded-2xl p-5"
-            style={{ animationDelay: `${index * 90 + 80}ms` }}
-          >
-            <h2 className="mb-2 text-base font-semibold text-[var(--sea-ink)]">
-              {title}
-            </h2>
-            <p className="m-0 text-sm text-[var(--sea-ink-soft)]">{desc}</p>
-          </article>
-        ))}
-      </section>
-
-      <section className="island-shell mt-8 rounded-2xl p-6">
-        <p className="island-kicker mb-2">Quick Start</p>
-        <ul className="m-0 list-disc space-y-2 pl-5 text-sm text-[var(--sea-ink-soft)]">
-          <li>
-            Edit <code>src/routes/index.tsx</code> to customize the home page.
-          </li>
-          <li>
-            Update <code>src/components/Header.tsx</code> and{' '}
-            <code>src/components/Footer.tsx</code> for brand links.
-          </li>
-          <li>
-            Add routes in <code>src/routes</code> and tweak visual tokens in{' '}
-            <code>src/styles.css</code>.
-          </li>
-        </ul>
-      </section>
-    </main>
+        <Card>
+          <CardHeader>
+            <CardTitle>Recent activity</CardTitle>
+            <CardDescription>What the team has been up to.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y">
+              {activity.map((item) => (
+                <li
+                  key={item.what}
+                  className="flex items-center justify-between gap-4 py-3 text-sm"
+                >
+                  <span>
+                    <span className="font-medium">{item.who}</span> {item.what}
+                  </span>
+                  <span className="flex shrink-0 items-center gap-3">
+                    <Badge variant="secondary">{item.project}</Badge>
+                    <span className="text-muted-foreground">{item.when}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      </div>
+    </>
   )
 }
